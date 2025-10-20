@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI - Hợp tác Trường & Doanh nghiệp</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <div class="logo-circle">AI</div>
+        <div class="ms-3 site-title">AI - Hợp tác Trường & Doanh nghiệp</div>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navMain">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="search.html">Tìm Việc</a></li>
+          <li class="nav-item"><a class="nav-link" href="upload.html">Lịch Sử Ứng Tuyển</a></li>
+          <li class="nav-item"><a class="nav-link" href="analysis.html">Phân Tích Hợp Tác</a></li>
+          <li class="nav-item" id="nav-auth"></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="container my-5">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="display-5 fw-bold">Kết nối Trường & Doanh nghiệp — Tìm ứng viên phù hợp nhanh</h1>
+        <p class="lead text-muted">Tải CV, phân tích kỹ năng bằng AI demo, quản lý doanh nghiệp và vị trí tuyển dụng — toàn bộ chạy offline.</p>
+        <div class="mt-4">
+          <a href="search.html" class="btn btn-glossy-primary me-2">Tìm doanh nghiệp</a>
+          <a href="upload.html" class="btn btn-outline-primary">Ứng tuyển ngay</a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center mt-4 mt-lg-0">
+        <div class="card shadow-soft p-4">
+          <div class="display-score" id="displayScore">—</div>
+          <div class="mt-2 text-muted">Điểm trung bình đánh giá gần nhất</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FEATURES -->
+  <section class="container mb-5">
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card p-4 h-100">
+          <h5>Quản lý doanh nghiệp</h5>
+          <p class="text-muted">Admin có thể thêm doanh nghiệp, yêu cầu kỹ năng & mức lương.</p>
+          <a href="admin.html" class="stretched-link text-decoration-none">Mở trang Admin →</a>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card p-4 h-100">
+          <h5>Tìm kiếm & ứng tuyển</h5>
+          <p class="text-muted">Người dùng tìm công ty theo tên/kỹ năng rồi nộp hồ sơ nhanh.</p>
+          <a href="search.html" class="stretched-link text-decoration-none">Tìm ngay →</a>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="card p-4 h-100">
+          <h5>Phân tích</h5>
+          <p class="text-muted">Trắc nghiệm kỹ năng, AI tự chấm điểm và đề xuất cải thiện.</p>
+          <a href="analysis.html" class="stretched-link text-decoration-none">Phân tích →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-white py-4 border-top">
+    <div class="container text-center text-muted">© 2025 AI - Hợp tác Trường & Doanh nghiệp</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

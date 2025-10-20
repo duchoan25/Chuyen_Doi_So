@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Trang Quản Trị Doanh Nghiệp</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* CSS Bổ sung cho Admin */
+    body { background-color: #f7f9fb; font-family: 'Inter', sans-serif; }
+    .card {
+      max-width: 500px;
+      margin: 50px auto;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      background-color: white;
+    }
+    #adminPanel .card {
+        max-width: none;
+        margin: 0;
+    }
+    .btn-glossy-primary {
+      background: linear-gradient(45deg, #007bff, #0056b3);
+      color: white;
+      border: none;
+      transition: all 0.3s;
+      border-radius: 8px;
+    }
+    .btn-glossy-primary:hover {
+      background: linear-gradient(45deg, #0056b3, #007bff);
+      transform: translateY(-1px);
+    }
+    .logo-circle {
+      width: 40px; height: 40px; border-radius: 50%; background-color: #007bff; color: white;
+      display: flex; align-items: center; justify-content: center; font-weight: bold;
+    }
+    .site-title { font-size: 1.25rem; font-weight: bold; color: #007bff; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="index.html">
+        <div class="logo-circle me-2">AD</div>
+        <span class="site-title">Quản trị doanh nghiệp</span>
+      </a>
+      <div class="d-flex">
+        <a href="index.html" class="btn btn-outline-primary me-2">Trang chủ</a>
+        <a href="analysis.html" class="btn btn-outline-success">AI Phân tích</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Đăng nhập Admin -->
+  <div id="loginBox" class="card">
+    <h4 class="text-center mb-3 text-primary">🔐 Đăng nhập quản trị</h4>
+    <input type="text" id="adminUser" class="form-control mb-2" placeholder="Tài khoản" />
+    <input type="password" id="adminPass" class="form-control mb-3" placeholder="Mật khẩu" />
+    <button onclick="loginAdmin()" class="btn btn-glossy-primary w-100">Đăng nhập</button>
+  </div>
+
+  <!-- Bảng điều khiển Admin -->
+  <div id="adminPanel" style="display:none;" class="container my-4">
+    <center><h3 class="text-primary mb-4 fw-bold">Quản lý Công việc & Doanh nghiệp</h3></center>
+    
+    <!-- HỘP THÔNG BÁO TÙY CHỈNH -->
+    <div id="statusMessage" class="mb-3" style="display:none;"></div> 
+
+    <!-- Form Thêm Công việc/Doanh nghiệp -->
+    <div class="card p-4 mb-4 shadow-sm">
+      <h4 class="mb-3 text-success">➕ Thêm Công việc mới</h4>
+      <div class="mb-3">
+        <label class="form-label">Tên Công việc / Chức danh</label>
+        <input type="text" id="companyName" class="form-control" placeholder="VD: Lập trình viên Front-end" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Kỹ năng Yêu cầu (phân cách bằng dấu phẩy)</label>
+        <input type="text" id="companySkills" class="form-control" placeholder="VD: React, Tailwind CSS, API" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Mức Lương / Phúc lợi</label>
+        <input type="text" id="companySalary" class="form-control" placeholder="VD: 15-20 Triệu/tháng" required>
+      </div>
+      <button onclick="addCompany()" class="btn btn-success w-100">Lưu Công việc</button>
+    </div>
+
+    <!-- Danh sách Công việc hiện tại -->
+    <div class="card p-4 shadow-sm">
+      <h4 class="mb-3 text-secondary">📋 Danh sách Công việc đã đăng</h4>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Công việc</th>
+              <th>Kỹ năng</th>
+              <th>Mức lương</th>
+              <th>Hành động</th> <!-- Cột mới cho chức năng Xóa -->
+            </tr>
+          </thead>
+          <tbody id="companyList">
+            <!-- Dữ liệu sẽ được load tại đây -->
+          </tbody>
+        </table>
+      </div>
+      <small class="text-muted mt-3">Dữ liệu được lưu cục bộ trên trình duyệt (localStorage).</small>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "123456";
+
+    // Hàm hiển thị thông báo tùy chỉnh (thay thế alert)
+    function showCustomMessage(message, type = 'info') {
+      const statusMessage = document.getElementById('statusMessage');
+      statusMessage.style.display = 'block';
+      statusMessage.className = `alert alert-${type}`;
+      statusMessage.innerHTML = message;
+      // Tự động ẩn sau 5 giây
+      setTimeout(() => {
+          statusMessage.style.display = 'none';
+      }, 5000);
+    }
+    
+    // Đảm bảo dữ liệu mẫu có ID để tương thích với apply_job.html
+    function initializeData() {
+        let companies = JSON.parse(localStorage.getItem("companies") || "[]");
+        if (companies.length === 0) {
+            companies = [
+                { id: "job101", name: "Lập trình viên ReactJS", skills: "React, Redux, API, Tailwind", salary: "18-25 Triệu" },
+                { id: "job102", name: "Chuyên viên Phân tích Dữ liệu", skills: "Python, SQL, R, Machine Learning", salary: "15-22 Triệu" },
+            ];
+            localStorage.setItem("companies", JSON.stringify(companies));
+        } else {
+            // Đảm bảo tất cả công việc hiện tại có ID
+            companies = companies.map(c => {
+                if (!c.id) {
+                    c.id = 'job' + Date.now().toString() + Math.floor(Math.random() * 1000);
+                }
+                return c;
+            });
+            localStorage.setItem("companies", JSON.stringify(companies));
+        }
+    }
+
+
+    function loginAdmin(){
+      const u = document.getElementById("adminUser").value;
+      const p = document.getElementById("adminPass").value;
+      if(u === ADMIN_USER && p === ADMIN_PASS){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("adminPanel").style.display="block";
+        initializeData(); // Khởi tạo dữ liệu mẫu nếu cần
+        loadCompanies();
+        showCustomMessage("👋 Chào mừng Admin! Đăng nhập thành công.", 'success');
+      } else {
+        showCustomMessage("Sai tài khoản hoặc mật khẩu!", 'danger');
+      }
+    }
+
+    function addCompany(){
+      const name = document.getElementById("companyName").value.trim();
+      const skills = document.getElementById("companySkills").value.trim();
+      const salary = document.getElementById("companySalary").value.trim();
+
+      if(!name || !skills || !salary){
+        showCustomMessage("Vui lòng nhập đủ thông tin!", 'warning');
+        return;
+      }
+
+      const companies = JSON.parse(localStorage.getItem("companies") || "[]");
+      
+      // Tạo ID duy nhất cho công việc mới
+      const newId = 'job' + Date.now().toString() + Math.floor(Math.random() * 1000);
+
+      companies.push({ 
+          id: newId, 
+          name: name, 
+          skills: skills, 
+          salary: salary 
+      });
+      
+      localStorage.setItem("companies", JSON.stringify(companies));
+
+      // Hiển thị thông báo thành công
+      showCustomMessage(`✅ Đã thêm công việc **${name}** thành công!`, 'success');
+
+      // Xóa form và tải lại danh sách
+      document.getElementById("companyName").value="";
+      document.getElementById("companySkills").value="";
+      document.getElementById("companySalary").value="";
+      loadCompanies();
+    }
+
+    // Hàm mới: Xóa công việc khỏi localStorage
+    function deleteCompany(jobId, jobName) {
+        if (!confirm(`Bạn có chắc chắn muốn xóa công việc "${jobName}" không? Hành động này không thể hoàn tác.`)) {
+            // Sử dụng confirm để xác nhận xóa
+            return; 
+        }
+
+        let companies = JSON.parse(localStorage.getItem("companies") || "[]");
+        
+        // Lọc ra công việc cần xóa
+        const updatedCompanies = companies.filter(job => job.id !== jobId);
+
+        if (companies.length === updatedCompanies.length) {
+            showCustomMessage(`❌ Không tìm thấy công việc có ID: ${jobId}`, 'danger');
+            return;
+        }
+
+        // Lưu lại mảng đã cập nhật vào localStorage
+        localStorage.setItem("companies", JSON.stringify(updatedCompanies));
+        
+        // Hiển thị thông báo thành công và tải lại danh sách
+        showCustomMessage(`🗑️ Đã xóa công việc **${jobName}** thành công!`, 'info');
+        loadCompanies();
+    }
+
+
+    function loadCompanies(){
+      const companies = JSON.parse(localStorage.getItem("companies") || "[]");
+      const tbody = document.getElementById("companyList");
+      
+      if (companies.length === 0) {
+          // Cập nhật colspan lên 4
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Chưa có công việc nào được đăng.</td></tr>'; 
+          return;
+      }
+      
+      tbody.innerHTML = companies.map(c=>`
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.skills}</td>
+          <td>${c.salary}</td>
+          <td>
+             <!-- Nút Xóa, truyền ID và Tên công việc (đã xử lý ký tự ' bằng \\') -->
+             <button onclick="deleteCompany('${c.id}', '${c.name.replace(/'/g, "\\'")}')" class="btn btn-sm btn-danger">Xóa</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

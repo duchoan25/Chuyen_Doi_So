@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tìm Kiếm Công Việc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Thiết lập giao diện cơ bản */
+        body { background-color: #f7f9fb; font-family: 'Inter', sans-serif; }
+        .site-title { font-size: 1.25rem; font-weight: bold; color: #007bff; }
+        .logo-circle {
+            width: 40px; height: 40px; border-radius: 50%; background-color: #007bff; color: white;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+        /* Thẻ công việc */
+        .job-card {
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.3s;
+            cursor: pointer;
+            height: 100%; /* Đảm bảo chiều cao đồng nhất */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .job-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.15);
+            transform: translateY(-3px);
+            border-color: #007bff;
+        }
+        /* Thẻ kỹ năng */
+        .skill-tag {
+            display: inline-block;
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- NAV -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <div class="logo-circle">AI</div>
+                <div class="ms-3 site-title">Tìm kiếm Công việc</div>
+            </a>
+            <div class="d-flex">
+                <a href="index.html" class="btn btn-outline-primary me-2">Trang chủ</a>
+                <a href="upload.html" class="btn btn-outline-success">Lịch sử Ứng tuyển</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <h2 class="text-primary fw-bold mb-4">Các Công việc đang tuyển dụng</h2>
+        
+        <!-- Search Bar -->
+        <div class="mb-4">
+            <input type="text" id="searchInput" class="form-control form-control-lg rounded-pill px-4" 
+                   placeholder="Tìm kiếm theo Tên công việc hoặc Kỹ năng (VD: React, Python, Data Analyst...)" 
+                   oninput="filterJobs()">
+        </div>
+
+        <!-- Job Listings -->
+        <div id="jobListings" class="row g-4">
+            <!-- Thẻ công việc sẽ được chèn tại đây -->
+        </div>
+
+        <!-- No Results Message -->
+        <div id="noResults" class="text-center p-5 border rounded-3 bg-light" style="display:none;">
+            <p class="lead text-muted">Không tìm thấy công việc nào phù hợp với từ khóa của bạn.</p>
+            <p class="text-secondary">Hãy thử tìm kiếm bằng các từ khóa chung hơn hoặc kiểm tra lại trang quản trị.</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chạy hàm loadJobs khi trang được tải xong
+        document.addEventListener('DOMContentLoaded', loadJobs);
+
+        function loadJobs() {
+            // Lấy danh sách công việc từ localStorage
+            // Nếu không có, mặc định là mảng rỗng
+            const companies = JSON.parse(localStorage.getItem("companies") || "[]");
+            
+            // Ghi log để kiểm tra dữ liệu đã tải hay chưa
+            console.log("Dữ liệu công việc đã tải từ localStorage:", companies);
+            
+            const jobListingsContainer = document.getElementById('jobListings');
+            jobListingsContainer.innerHTML = '';
+            
+            if (companies.length === 0) {
+                jobListingsContainer.innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-warning text-center">
+                            Chưa có công việc nào được đăng. Vui lòng đăng nhập trang Admin để thêm công việc.
+                        </div>
+                    </div>
+                `;
+                document.getElementById('noResults').style.display = 'none';
+                return;
+            }
+
+            companies.forEach(job => {
+                // --- BẢN SỬA LỖI: Đảm bảo job.skills là một chuỗi trước khi split ---
+                const safeSkills = typeof job.skills === 'string' ? job.skills : '';
+                
+                // Tách và định dạng kỹ năng thành các thẻ
+                const skillsArray = safeSkills.split(',').map(s => s.trim()).filter(s => s.length > 0);
+                const skillsHtml = skillsArray.map(skill => `<span class="skill-tag">${skill}</span>`).join('');
+                // ----------------------------------------------------------------------
+                
+                // Chuẩn bị URL để chuyển sang trang nộp CV (apply_job.html)
+                // Truyền jobName và jobId qua query parameter
+                // Đảm bảo job.id tồn tại, nếu không dùng ID tạm
+                const jobId = job.id || 'unknown-' + Math.random().toString(36).substring(2, 9); 
+                const applyUrl = `apply_job.html?jobName=${encodeURIComponent(job.name || 'Untitled Job')}&jobId=${encodeURIComponent(jobId)}`;
+
+                const jobCard = `
+                    <div class="col-lg-4 col-md-6 col-sm-12 job-item" 
+                         data-name="${(job.name || '').toLowerCase()}" 
+                         data-skills="${safeSkills.toLowerCase()}">
+                        <div class="card p-4 job-card">
+                            <div>
+                                <h5 class="fw-bold text-primary mb-1">${job.name || 'Untitled Job'}</h5>
+                                <p class="text-muted mb-3">${job.salary || 'Negotiable'}</p>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <p class="fw-bold text-sm mb-1 text-secondary">Kỹ năng:</p>
+                                ${skillsHtml}
+                            </div>
+                            
+                            <div class="mt-auto">
+                                <button onclick="event.stopPropagation(); window.location.href='${applyUrl}'" 
+                                        class="btn btn-sm btn-primary w-100 rounded-pill">
+                                    Ứng tuyển ngay &rarr;
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                jobListingsContainer.innerHTML += jobCard;
+            });
+
+            // Sau khi tải xong, kiểm tra và ẩn/hiện No Results nếu cần
+            filterJobs(); 
+        }
+
+        function filterJobs() {
+            const input = document.getElementById('searchInput').value.toLowerCase().trim();
+            const jobItems = document.querySelectorAll('.job-item');
+            const noResults = document.getElementById('noResults');
+            let foundCount = 0;
+
+            jobItems.forEach(item => {
+                // Lấy tên và kỹ năng từ thuộc tính data-
+                const name = item.getAttribute('data-name');
+                const skills = item.getAttribute('data-skills');
+
+                if (name.includes(input) || skills.includes(input)) {
+                    item.style.display = 'block';
+                    foundCount++;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Hiển thị thông báo khi không có kết quả
+            noResults.style.display = (foundCount === 0 && jobItems.length > 0) ? 'block' : 'none';
+        }
+    </script>
+</body>
+</html>

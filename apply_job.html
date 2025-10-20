@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng Tuyển Công Việc</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #f7f9fb; font-family: 'Inter', sans-serif; }
+        .logo-circle {
+            width: 40px; height: 40px; border-radius: 50%; background-color: #007bff; color: white;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+        .site-title { font-size: 1.25rem; font-weight: bold; color: #007bff; }
+        .card { border-radius: 12px; }
+        .btn-glossy-primary {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+        .btn-glossy-primary:hover {
+            background: linear-gradient(45deg, #0056b3, #007bff);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <div class="logo-circle">AI</div>
+                <div class="ms-3 site-title">Ứng Tuyển Công Việc</div>
+            </a>
+            <div class="d-flex">
+                <a href="search.html" class="btn btn-outline-primary me-2">Tìm việc khác</a>
+                <a href="upload.html" class="btn btn-outline-success">Lịch sử Ứng tuyển</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div id="applicationContent" class="card p-4 mx-auto shadow-soft" style="max-width: 600px;">
+            <h4 class="mb-4 text-primary fw-bold">Nộp Hồ Sơ cho <span id="jobTitleDisplay">...</span></h4>
+            
+            <form id="applyForm" onsubmit="submitApplication(event)">
+                <!-- Thông tin công việc được ẩn -->
+                <input type="hidden" id="jobId" value="">
+                <input type="hidden" id="jobName" value="">
+
+                <div class="mb-3">
+                    <label for="applicantName" class="form-label">Họ và Tên</label>
+                    <input type="text" class="form-control" id="applicantName" placeholder="Nguyễn Văn A" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="applicantEmail" class="form-label">Email Liên Hệ</label>
+                    <input type="email" class="form-control" id="applicantEmail" placeholder="vana@example.com" required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="cvFile" class="form-label">Tải lên CV (PDF, DOCX)</label>
+                    <input class="form-control" type="file" id="cvFile" accept=".pdf,.docx" required>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-lg btn-glossy-primary" id="submitButton">
+                        Gửi Hồ Sơ Ứng Tuyển
+                    </button>
+                </div>
+            </form>
+            
+            <!-- Hộp thông báo tùy chỉnh -->
+            <div id="messageBox" class="mt-4 p-3 rounded-3" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- CƠ CHẾ KHỞI TẠO FIREBASE (Nếu có sử dụng Firestore sau này) ---
+        // Biến toàn cục (đã được định nghĩa trong Canvas)
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // Hàm hiển thị thông báo tùy chỉnh (thay thế alert)
+        function showCustomMessage(message, type = 'info') {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.style.display = 'block';
+            messageBox.className = `mt-4 p-3 rounded-3 alert alert-${type}`;
+            messageBox.innerHTML = message;
+            // Tự động ẩn sau 5 giây (có thể bỏ nếu là thông báo quan trọng)
+            setTimeout(() => {
+                // messageBox.style.display = 'none';
+            }, 15000);
+        }
+
+        document.addEventListener('DOMContentLoaded', loadJobDetails);
+
+        function loadJobDetails() {
+            const params = new URLSearchParams(window.location.search);
+            const jobId = params.get('jobId');
+            const jobName = params.get('jobName');
+
+            // --- BẢN SỬA LỖI: Kiểm tra cả jobId và jobName ---
+            if (!jobId || !jobName || jobId.trim() === '' || jobName.trim() === '') {
+                // Hiển thị thông báo lỗi ban đầu mà bạn đã đề cập
+                showCustomMessage('❌ Lỗi: Không tìm thấy ID công việc hoặc Tên công việc. Vui lòng trở lại trang <a href="search.html" class="alert-link">Tìm kiếm</a>.', 'danger');
+                
+                // Ẩn form ứng tuyển
+                document.getElementById('applicationContent').querySelector('form').style.display = 'none';
+                return;
+            }
+
+            // Hiển thị tên công việc và lưu trữ ID/Name
+            document.getElementById('jobTitleDisplay').textContent = jobName;
+            document.getElementById('jobId').value = jobId;
+            document.getElementById('jobName').value = jobName;
+
+            // Tải thông tin chi tiết công việc từ localStorage (Tùy chọn: giúp hiển thị mô tả đầy đủ hơn)
+            const companies = JSON.parse(localStorage.getItem("companies") || "[]");
+            const jobDetail = companies.find(job => job.id === jobId);
+
+            if (jobDetail) {
+                // Nếu tìm thấy công việc, có thể hiển thị thêm chi tiết như kỹ năng, lương
+                console.log("Chi tiết công việc tải thành công:", jobDetail);
+                // Ví dụ: thêm thông tin chi tiết vào trang
+                // const skills = jobDetail.skills.split(',').map(s => s.trim()).join(', ');
+                // document.getElementById('jobTitleDisplay').insertAdjacentHTML('afterend', 
+                //     `<p class="text-secondary">Yêu cầu: ${skills}</p>`
+                // );
+            } else {
+                showCustomMessage(`⚠️ Cảnh báo: Công việc "${jobName}" không còn trong danh sách. Bạn vẫn có thể nộp hồ sơ.`, 'warning');
+            }
+        }
+
+        function submitApplication(event) {
+            event.preventDefault();
+            
+            const jobId = document.getElementById('jobId').value;
+            const jobName = document.getElementById('jobName').value;
+            const applicantName = document.getElementById('applicantName').value;
+            const applicantEmail = document.getElementById('applicantEmail').value;
+            const cvFile = document.getElementById('cvFile').files[0];
+            const submitButton = document.getElementById('submitButton');
+
+            if (!cvFile) {
+                showCustomMessage('Vui lòng chọn tệp CV của bạn.', 'warning');
+                return;
+            }
+
+            // Vô hiệu hóa nút và hiển thị trạng thái tải
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang gửi hồ sơ...';
+
+            // --- MÔ PHỎNG QUÁ TRÌNH NỘP HỒ SƠ (thay thế cho Firebase/API call) ---
+
+            const applicationData = {
+                id: 'app-' + Date.now(),
+                jobId: jobId,
+                jobName: jobName,
+                name: applicantName,
+                email: applicantEmail,
+                fileName: cvFile.name,
+                fileType: cvFile.type,
+                date: new Date().toLocaleDateString('vi-VN'),
+                status: 'Đang chờ xử lý'
+            };
+
+            // Lưu dữ liệu ứng tuyển vào localStorage (Giả định như lưu vào Firestore)
+            let applications = JSON.parse(localStorage.getItem("applications") || "[]");
+            applications.push(applicationData);
+            localStorage.setItem("applications", JSON.stringify(applications));
+
+
+            // Mô phỏng độ trễ của API/Server
+            setTimeout(() => {
+                showCustomMessage(`🎉 Chúc mừng! Hồ sơ của bạn cho công việc **${jobName}** đã được gửi thành công!`, 'success');
+                
+                // Khôi phục nút
+                submitButton.disabled = false;
+                submitButton.innerHTML = 'Gửi Hồ Sơ Ứng Tuyển';
+                
+                // (Tùy chọn) Chuyển hướng người dùng đến trang lịch sử ứng tuyển
+                // window.location.href = 'upload.html';
+                
+                // Xóa form (trừ các trường ẩn)
+                document.getElementById('applyForm').reset();
+
+            }, 2000); // 2 giây mô phỏng
+
+            // ----------------------------------------------------------------------
+        }
+    </script>
+</body>
+</html>
