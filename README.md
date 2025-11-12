@@ -4,7 +4,7 @@
     </a>
 </h2>
 <h2 align="center">
-    AI PHÂN TÍCH HIỆU QUẢ HOẠT ĐỘNG TRƯỜNG VÀ DOANH NGHIỆP
+    AI PHÂN TÍCH HIỆU QUẢ HỢP TÁC TRƯỜNG VÀ DOANH NGHIỆP
 </h2>
 <div align="center">
     <p align="center">
